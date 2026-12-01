@@ -5,6 +5,7 @@ import dataaccess.*;
 import io.javalin.*;
 import service.*;
 import dataaccess.sql.*;
+import websocket.GameHandler;
 
 import java.util.Map;
 
@@ -176,12 +177,24 @@ public class Server {
                 ctx.result(gson.toJson(Map.of("message", "Error: " + e.getMessage())));
             }
         });
-    }
 
+    GameHandler gameHandler = new GameHandler(authDAO, gameDAO);
+
+    javalin.ws("/ws",ws ->
+
+    {
+        ws.onMessage(ctx -> {
+            gameHandler.handleMessage(ctx);
+        });
+    });
+
+}
     public int run(int desiredPort) {
         javalin.start(desiredPort);
         return javalin.port();
-    }
+}
+
+
 
     public void stop() {
         javalin.stop();
