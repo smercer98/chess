@@ -3,8 +3,13 @@ package websocket;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.GameDAO;
+import dataaccess.DataAccessException;
 import io.javalin.websocket.WsMessageContext;
+import model.AuthData;
+import model.GameData;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
 
 public class GameHandler {
     private final Gson gson = new Gson();
@@ -18,5 +23,35 @@ public class GameHandler {
 
     public void handleMessage(WsMessageContext ctx) {
         UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
+
+        switch (command.getCommandType()) {
+            case CONNECT -> connect(ctx, command);
+            default -> {
+            }
+        }
+    }
+
+    private void connect(WsMessageContext ctx, UserGameCommand command) {
+        try {
+            AuthData auth = authDAO.getAuth(command.getAuthToken());
+
+            if (auth == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: unauthorized")));
+                return;
+            }
+
+            GameData game = gameDAO.getGame(command.getGameID());
+
+            if (game == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: game not found")));
+                return;
+            }
+
+            ctx.send(gson.toJson(new LoadGameMessage(game.game())));
+
+
+        } catch (DataAccessException e) {
+            ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
+        }
     }
 }
