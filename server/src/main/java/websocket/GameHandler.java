@@ -15,6 +15,7 @@ public class GameHandler {
     private final Gson gson = new Gson();
     private final AuthDAO authDAO;
     private final GameDAO gameDAO;
+    private final ConnectionManager connections = new ConnectionManager();
 
     public GameHandler(AuthDAO authDAO, GameDAO gameDAO) {
         this.authDAO = authDAO;
@@ -47,8 +48,9 @@ public class GameHandler {
                 return;
             }
 
-            ctx.send(gson.toJson(new LoadGameMessage(game.game())));
+            connections.add(command.getGameID(), ctx);
 
+            ctx.send(gson.toJson(new LoadGameMessage(game.game())));
 
         } catch (DataAccessException e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
