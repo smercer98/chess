@@ -10,6 +10,7 @@ import model.GameData;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 
 public class GameHandler {
     private final Gson gson = new Gson();
@@ -51,6 +52,20 @@ public class GameHandler {
             connections.add(command.getGameID(), ctx);
 
             ctx.send(gson.toJson(new LoadGameMessage(game.game())));
+
+            String message;
+
+            if (auth.username().equals(game.whiteUsername())) {
+                message = auth.username() + " joined the game as white";
+            } else if (auth.username().equals(game.blackUsername())) {
+                message = auth.username() + " joined the game as black";
+            } else {
+                message = auth.username() + " joined as an observer";
+            }
+
+            NotificationMessage notification = new NotificationMessage(message);
+
+            connections.broadcast(command.getGameID(), ctx, gson.toJson(notification));
 
         } catch (DataAccessException e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
