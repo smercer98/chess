@@ -1,5 +1,6 @@
 package websocket;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.GameDAO;
@@ -8,6 +9,7 @@ import io.javalin.websocket.WsMessageContext;
 import model.AuthData;
 import model.GameData;
 import websocket.commands.UserGameCommand;
+import websocket.commands.MakeMoveCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
@@ -28,6 +30,7 @@ public class GameHandler {
 
         switch (command.getCommandType()) {
             case CONNECT -> connect(ctx, command);
+            case MAKE_MOVE -> makeMove(ctx, gson.fromJson(ctx.message(), MakeMoveCommand.class));
             default -> {
             }
         }
@@ -66,6 +69,43 @@ public class GameHandler {
             NotificationMessage notification = new NotificationMessage(message);
 
             connections.broadcast(command.getGameID(), ctx, gson.toJson(notification));
+
+        } catch (DataAccessException e) {
+            ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
+        }
+    }
+
+    private void makeMove(WsMessageContext ctx, MakeMoveCommand command) {
+        try {
+            AuthData auth = authDAO.getAuth(command.getAuthToken());
+
+            if (auth == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: unauthorized")));
+                return;
+            }
+
+            GameData game = gameDAO.getGame(command.getGameID());
+
+            if (game == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: game not found")));
+                return;
+            }
+
+            ChessGame.TeamColor color;
+
+            if (auth.username().equals(game.whiteUsername())) {
+                color = ChessGame.TeamColor.WHITE;
+            } else if (auth.username().equals(game.blackUsername())) {
+                color = ChessGame.TeamColor.BLACK;
+            } else {
+                ctx.send(gson.toJson(new ErrorMessage("Error: observers cannot move")));
+                return;
+            }
+
+            if (game.game().getTeamTurn() != color) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: not your turn")));
+                return;
+            }
 
         } catch (DataAccessException e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
