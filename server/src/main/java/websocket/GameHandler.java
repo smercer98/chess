@@ -1,6 +1,7 @@
 package websocket;
 
 import chess.ChessGame;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.GameDAO;
@@ -106,6 +107,27 @@ public class GameHandler {
                 ctx.send(gson.toJson(new ErrorMessage("Error: not your turn")));
                 return;
             }
+
+            try {
+                game.game().makeMove(command.getMove());
+            } catch (InvalidMoveException e) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: invalid move")));
+                return;
+            }
+
+            gameDAO.updateGame(game);
+
+            LoadGameMessage loadGame = new LoadGameMessage(game.game());
+
+            connections.broadcast(command.getGameID(), null, gson.toJson(loadGame));
+
+            String message = auth.username() + " moved from "
+                    + command.getMove().getStartPosition() + " to "
+                    + command.getMove().getEndPosition();
+
+            NotificationMessage notification = new NotificationMessage(message);
+
+            connections.broadcast(command.getGameID(), ctx, gson.toJson(notification));
 
         } catch (DataAccessException e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
