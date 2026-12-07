@@ -129,6 +129,19 @@ public class GameHandler {
 
             connections.broadcast(command.getGameID(), ctx, gson.toJson(notification));
 
+            ChessGame.TeamColor nextColor = game.game().getTeamTurn();
+
+            if (game.game().isInCheckmate(nextColor)) {
+                NotificationMessage checkmate = new NotificationMessage(nextColor + " is in checkmate");
+                connections.broadcast(command.getGameID(), null, gson.toJson(checkmate));
+            } else if (game.game().isInStalemate(nextColor)) {
+                NotificationMessage stalemate = new NotificationMessage(nextColor + " is in stalemate");
+                connections.broadcast(command.getGameID(), null, gson.toJson(stalemate));
+            } else if (game.game().isInCheck(nextColor)) {
+                NotificationMessage check = new NotificationMessage(nextColor + " is in check");
+                connections.broadcast(command.getGameID(), null, gson.toJson(check));
+            }
+
         } catch (DataAccessException e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
         }
