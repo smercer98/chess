@@ -32,6 +32,7 @@ public class GameHandler {
         switch (command.getCommandType()) {
             case CONNECT -> connect(ctx, command);
             case MAKE_MOVE -> makeMove(ctx, gson.fromJson(ctx.message(), MakeMoveCommand.class));
+            case LEAVE -> leave(ctx, command);
             default -> {
             }
         }
@@ -141,6 +142,58 @@ public class GameHandler {
                 NotificationMessage check = new NotificationMessage(nextColor + " is in check");
                 connections.broadcast(command.getGameID(), null, gson.toJson(check));
             }
+
+        } catch (DataAccessException e) {
+            ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
+        }
+    }
+
+    private void leave(WsMessageContext ctx, UserGameCommand command) {
+        try {
+            AuthData auth = authDAO.getAuth(command.getAuthToken());
+
+            if (auth == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: unauthorized")));
+                return;
+            }
+
+            GameData game = gameDAO.getGame(command.getGameID());
+
+            if (game == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: game not found")));
+                return;
+            }
+
+            if (auth.username().equals(game.whiteUsername())) {
+                GameData updatedGame = new GameData(
+                        game.gameID(),
+                        null,
+                        game.blackUsername(),
+                        game.gameName(),
+                        game.game()
+                );
+
+                gameDAO.updateGame(updatedGame);
+
+            } else if (auth.username().equals(game.blackUsername())) {
+                GameData updatedGame = new GameData(
+                        game.gameID(),
+                        game.whiteUsername(),
+                        null,
+                        game.gameName(),
+                        game.game()
+                );
+
+                gameDAO.updateGame(updatedGame);
+            }
+
+            connections.remove(command.getGameID(), ctx);
+
+            String message = auth.username() + " left the game";
+
+            NotificationMessage notification = new NotificationMessage(message);
+
+            connections.broadcast(command.getGameID(), ctx, gson.toJson(notification));
 
         } catch (DataAccessException e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
