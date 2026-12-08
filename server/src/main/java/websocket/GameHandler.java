@@ -33,6 +33,7 @@ public class GameHandler {
             case CONNECT -> connect(ctx, command);
             case MAKE_MOVE -> makeMove(ctx, gson.fromJson(ctx.message(), MakeMoveCommand.class));
             case LEAVE -> leave(ctx, command);
+            case RESIGN -> resign(ctx, command);
             default -> {
             }
         }
@@ -194,6 +195,48 @@ public class GameHandler {
             NotificationMessage notification = new NotificationMessage(message);
 
             connections.broadcast(command.getGameID(), ctx, gson.toJson(notification));
+
+        } catch (DataAccessException e) {
+            ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
+        }
+    }
+
+    private void resign(WsMessageContext ctx, UserGameCommand command) {
+        try {
+            AuthData auth = authDAO.getAuth(command.getAuthToken());
+
+            if (auth == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: unauthorized")));
+                return;
+            }
+
+            GameData game = gameDAO.getGame(command.getGameID());
+
+            if (game == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: game not found")));
+                return;
+            }
+
+            if (!auth.username().equals(game.whiteUsername())
+                    && !auth.username().equals(game.blackUsername())) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: observers cannot resign")));
+                return;
+            }
+
+            if (game.game().getTeamTurn() == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: game already over")));
+                return;
+            }
+
+            game.game().setTeamTurn(null);
+
+            gameDAO.updateGame(game);
+
+            String message = auth.username() + " resigned";
+
+            NotificationMessage notification = new NotificationMessage(message);
+
+            connections.broadcast(command.getGameID(), null, gson.toJson(notification));
 
         } catch (DataAccessException e) {
             ctx.send(gson.toJson(new ErrorMessage("Error: " + e.getMessage())));
