@@ -26,7 +26,9 @@ public class ConnectionManager {
 
         if (gameConnections != null) {
             for (WsContext connection : gameConnections) {
-                if (!connection.equals(exclude) && connection.session.isOpen()) {
+                boolean isExcluded = exclude != null && connection.equals(exclude);
+
+                if (!isExcluded && connection.session.isOpen()) {
                     connection.send(message);
                 }
             }
