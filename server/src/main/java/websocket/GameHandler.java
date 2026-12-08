@@ -105,6 +105,11 @@ public class GameHandler {
                 return;
             }
 
+            if (game.game().getTeamTurn() == null) {
+                ctx.send(gson.toJson(new ErrorMessage("Error: game already over")));
+                return;
+            }
+
             if (game.game().getTeamTurn() != color) {
                 ctx.send(gson.toJson(new ErrorMessage("Error: not your turn")));
                 return;
