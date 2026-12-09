@@ -2,6 +2,7 @@ package dataaccess.sql;
 
 import chess.ChessGame;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import dataaccess.DataAccessException;
 import dataaccess.DatabaseManager;
 import dataaccess.GameDAO;
@@ -14,7 +15,7 @@ import java.util.Collection;
 
 public class MySQLGameDAO implements GameDAO {
 
-    private final Gson gson = new Gson();
+    private final Gson gson = new GsonBuilder().serializeNulls().create();
 
     public MySQLGameDAO() throws DataAccessException {
         String createTable = """
