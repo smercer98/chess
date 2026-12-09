@@ -165,14 +165,26 @@ public class ChessGame {
             for (int col = 1; col <= 8; col++) {
                 ChessPosition position = new ChessPosition(row, col);
                 ChessPiece piece = board.getPiece(position);
-                if (piece != null && piece.getTeamColor() != teamColor) {
-                    Collection<ChessMove> moves = piece.pieceMoves(board, position);
-                    for (ChessMove move : moves) {
-                        if (move.getEndPosition().equals(kingPosition)) {
-                            return true;
-                        }
-                    }
+
+                if (piece == null || piece.getTeamColor() == teamColor) {
+                    continue;
                 }
+
+                if (attacksKing(piece, position, kingPosition)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean attacksKing(ChessPiece piece, ChessPosition position,
+                                ChessPosition kingPosition) {
+        Collection<ChessMove> moves = piece.pieceMoves(board, position);
+
+        for (ChessMove move : moves) {
+            if (move.getEndPosition().equals(kingPosition)) {
+                return true;
             }
         }
         return false;

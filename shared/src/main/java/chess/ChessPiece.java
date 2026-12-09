@@ -614,12 +614,10 @@ public class ChessPiece {
                         moves.add(new ChessMove(myPosition, new ChessPosition(oneForwardRow, col), null));
                     }
 
-                    if (row == startRow){
-                        int twoForwardRow = row + (2 * direction);
-                        ChessPiece pieceTwoAhead = board.getPiece(new ChessPosition(twoForwardRow, col));
-                        if (pieceTwoAhead == null){
-                            moves.add(new ChessMove(myPosition, new ChessPosition(twoForwardRow, col), null));
-                        }
+                    int twoForwardRow = row + (2 * direction);
+
+                    if (row == startRow && board.getPiece(new ChessPosition(twoForwardRow, col)) == null) {
+                        moves.add(new ChessMove(myPosition, new ChessPosition(twoForwardRow, col), null));
                     }
                 }
 
