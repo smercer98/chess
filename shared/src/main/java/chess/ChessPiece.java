@@ -219,146 +219,143 @@ public class ChessPiece {
             int row = myPosition.getRow();
             int col = myPosition.getColumn();
 
-            int QnRight = col + 1;
+            int qnRight = col + 1;
 
-            while (QnRight <= 8) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(row, QnRight));
+            while (qnRight <= 8) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(row, qnRight));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(row, QnRight), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(row, qnRight), null));
 
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(row, QnRight), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(row, qnRight), null));
                     break;
                 } else {
                     break;
                 }
-                QnRight++;
-
+                qnRight++;
             }
 
-            int QnLeft = col - 1;
+            int qnLeft = col - 1;
 
-            while (QnLeft >= 1) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(row, QnLeft));
+            while (qnLeft >= 1) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(row, qnLeft));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(row, QnLeft), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(row, qnLeft), null));
 
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(row, QnLeft), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(row, qnLeft), null));
                     break;
                 } else {
                     break;
                 }
-                QnLeft--;
+                qnLeft--;
             }
 
-            int QnUp = row + 1;
+            int qnUp = row + 1;
 
-            while (QnUp <= 8) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(QnUp, col));
+            while (qnUp <= 8) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(qnUp, col));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnUp, col), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnUp, col), null));
 
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnUp, col), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnUp, col), null));
                     break;
                 } else {
                     break;
                 }
-                QnUp++;
-
+                qnUp++;
             }
-            int QnDown = row - 1;
 
-            while (QnDown >= 1) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(QnDown, col));
+            int qnDown = row - 1;
+
+            while (qnDown >= 1) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(qnDown, col));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDown, col), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDown, col), null));
 
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDown, col), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDown, col), null));
                     break;
                 } else {
                     break;
                 }
-                QnDown--;
-
+                qnDown--;
             }
 
-            int QnDiagUp = row + 1;
-            int QnDiagRight = col + 1;
+            int qnDiagUp = row + 1;
+            int qnDiagRight = col + 1;
 
-            while (QnDiagUp <= 8 && QnDiagRight <= 8) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(QnDiagUp, QnDiagRight));
+            while (qnDiagUp <= 8 && qnDiagRight <= 8) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(qnDiagUp, qnDiagRight));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagUp, QnDiagRight), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagUp, qnDiagRight), null));
 
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagUp, QnDiagRight), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagUp, qnDiagRight), null));
                     break;
                 } else {
                     break;
                 }
-                QnDiagUp++;
-                QnDiagRight++;
+                qnDiagUp++;
+                qnDiagRight++;
             }
 
-            int QnDiagUp2 = row + 1;
-            int QnDiagLeft = col - 1;
+            int qnDiagUp2 = row + 1;
+            int qnDiagLeft = col - 1;
 
-            while (QnDiagUp2 <= 8 && QnDiagLeft >= 1) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(QnDiagUp2, QnDiagLeft));
+            while (qnDiagUp2 <= 8 && qnDiagLeft >= 1) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(qnDiagUp2, qnDiagLeft));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagUp2, QnDiagLeft), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagUp2, qnDiagLeft), null));
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagUp2, QnDiagLeft), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagUp2, qnDiagLeft), null));
                     break;
                 } else {
                     break;
                 }
 
-                QnDiagUp2++;
-                QnDiagLeft--;
-
+                qnDiagUp2++;
+                qnDiagLeft--;
             }
 
-            int QnDiagDown = row - 1;
-            int QnDiagLeft2 = col - 1;
+            int qnDiagDown = row - 1;
+            int qnDiagLeft2 = col - 1;
 
-            while (QnDiagDown >= 1 && QnDiagLeft2 >= 1) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(QnDiagDown, QnDiagLeft2));
+            while (qnDiagDown >= 1 && qnDiagLeft2 >= 1) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(qnDiagDown, qnDiagLeft2));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagDown, QnDiagLeft2), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagDown, qnDiagLeft2), null));
 
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagDown, QnDiagLeft2), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagDown, qnDiagLeft2), null));
                     break;
 
                 } else {
                     break;
                 }
-                QnDiagDown--;
-                QnDiagLeft2--;
+                qnDiagDown--;
+                qnDiagLeft2--;
             }
 
-            int QnDiagDown2 = row - 1;
-            int QnDiagRight2 = col + 1;
+            int qnDiagDown2 = row - 1;
+            int qnDiagRight2 = col + 1;
 
-            while (QnDiagDown2 >= 1 && QnDiagRight2 <= 8) {
-                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(QnDiagDown2, QnDiagRight2));
+            while (qnDiagDown2 >= 1 && qnDiagRight2 <= 8) {
+                ChessPiece pieceAtSquare = board.getPiece(new ChessPosition(qnDiagDown2, qnDiagRight2));
                 if (pieceAtSquare == null) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagDown2, QnDiagRight2), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagDown2, qnDiagRight2), null));
 
                 } else if (pieceAtSquare.getTeamColor() != this.getTeamColor()) {
-                    moves.add(new ChessMove(myPosition, new ChessPosition(QnDiagDown2, QnDiagRight2), null));
+                    moves.add(new ChessMove(myPosition, new ChessPosition(qnDiagDown2, qnDiagRight2), null));
                     break;
                 } else {
                     break;
                 }
-                QnDiagDown2--;
-                QnDiagRight2++;
-
+                qnDiagDown2--;
+                qnDiagRight2++;
             }
+
 
 
             }
